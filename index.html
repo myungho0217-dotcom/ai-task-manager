@@ -3,293 +3,373 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>협력사 AI 역량강화 — 과제 관리 시스템</title>
+  <title>협력사 AI 역량강화 — 과제 관리</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --navy:   #1E3A5F;
-      --blue:   #065A82;
-      --teal:   #0891B2;
-      --ltblue: #BAE6FD;
-      --white:  #FFFFFF;
-      --offwht: #F0F7FF;
-      --gray:   #F8FAFC;
-      --textdk: #1E293B;
-      --textmd: #475569;
-      --textlt: #94A3B8;
-      --green:  #059669;
-      --yellow: #F59E0B;
-      --red:    #DC2626;
-      --border: #E2E8F0;
+      --navy:  #1E3A5F; --blue:  #065A82; --teal:  #0891B2;
+      --lt:    #BAE6FD; --white: #FFFFFF; --off:   #F0F7FF;
+      --gray:  #F8FAFC; --dk:   #1E293B; --md:    #475569;
+      --sl:    #94A3B8; --grn:  #059669; --ylw:   #F59E0B;
+      --red:   #DC2626; --bdr:  #E2E8F0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-           background: var(--gray); color: var(--textdk); }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+         background:var(--gray);color:var(--dk)}
 
     /* ── 헤더 ── */
-    header {
-      background: var(--navy);
-      padding: 0 24px;
-      display: flex; align-items: center; justify-content: space-between;
-      height: 58px; position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-    .logo { color: #fff; font-size: 16px; font-weight: 700; }
-    .logo span { color: var(--ltblue); }
-    .last-updated { color: var(--textlt); font-size: 12px; }
+    header{background:var(--navy);padding:0 16px;display:flex;
+           align-items:center;justify-content:space-between;
+           height:54px;position:sticky;top:0;z-index:100;
+           box-shadow:0 2px 8px rgba(0,0,0,.25)}
+    .logo{color:#fff;font-size:15px;font-weight:700}
+    .logo span{color:var(--lt)}
+    .hdr-right{display:flex;align-items:center;gap:10px}
+    #lastUpdated{color:var(--sl);font-size:11px}
+    .refresh-btn{background:none;border:1px solid var(--sl);border-radius:6px;
+                 color:var(--sl);font-size:11px;padding:4px 8px;cursor:pointer}
+    .refresh-btn:hover{border-color:var(--lt);color:var(--lt)}
 
     /* ── 탭 내비 ── */
-    nav {
-      background: var(--white); border-bottom: 1px solid var(--border);
-      display: flex; padding: 0 24px; gap: 0;
-      position: sticky; top: 58px; z-index: 99;
-    }
-    .nav-btn {
-      padding: 14px 20px; font-size: 14px; font-weight: 600;
-      color: var(--textmd); border: none; background: none;
-      cursor: pointer; border-bottom: 3px solid transparent;
-      transition: all .2s;
-    }
-    .nav-btn:hover { color: var(--teal); }
-    .nav-btn.active { color: var(--navy); border-bottom-color: var(--teal); }
+    nav{background:var(--white);border-bottom:1px solid var(--bdr);
+        display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;
+        position:sticky;top:54px;z-index:99;scrollbar-width:none}
+    nav::-webkit-scrollbar{display:none}
+    .nb{padding:13px 14px;font-size:13px;font-weight:600;color:var(--md);
+        border:none;background:none;cursor:pointer;white-space:nowrap;
+        border-bottom:3px solid transparent;transition:all .2s;flex-shrink:0}
+    .nb:hover{color:var(--teal)}
+    .nb.active{color:var(--navy);border-bottom-color:var(--teal)}
 
     /* ── 메인 ── */
-    main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
-    .page { display: none; }
-    .page.active { display: block; }
+    main{max-width:900px;margin:0 auto;padding:20px 12px}
+    .page{display:none}.page.active{display:block}
+    .sec-title{font-size:18px;font-weight:700;color:var(--navy);
+               margin-bottom:18px;padding-bottom:9px;border-bottom:2px solid var(--lt)}
 
-    /* ── 섹션 타이틀 ── */
-    .section-title {
-      font-size: 20px; font-weight: 700; color: var(--navy);
-      margin-bottom: 20px; padding-bottom: 10px;
-      border-bottom: 2px solid var(--ltblue);
-    }
+    /* ── KPI ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+              gap:12px;margin-bottom:22px}
+    .kc{background:var(--white);border-radius:10px;padding:16px;
+        box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:5px solid var(--teal)}
+    .kc.nv{border-left-color:var(--navy)} .kc.bl{border-left-color:var(--blue)}
+    .kc.gn{border-left-color:var(--grn)}  .kc.yl{border-left-color:var(--ylw)}
+    .kl{font-size:11px;color:var(--md);margin-bottom:6px}
+    .kv{font-size:30px;font-weight:700;color:var(--navy);line-height:1}
+    .ks{font-size:10px;color:var(--sl);margin-top:5px}
 
-    /* ── KPI 카드 ── */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px; margin-bottom: 28px;
-    }
-    .kpi-card {
-      background: var(--white); border-radius: 10px;
-      padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border-left: 5px solid var(--teal);
-    }
-    .kpi-card.navy  { border-left-color: var(--navy); }
-    .kpi-card.blue  { border-left-color: var(--blue); }
-    .kpi-card.green { border-left-color: var(--green); }
-    .kpi-card.yellow{ border-left-color: var(--yellow); }
-    .kpi-label { font-size: 12px; color: var(--textmd); margin-bottom: 8px; }
-    .kpi-value { font-size: 36px; font-weight: 700; color: var(--navy); line-height: 1; }
-    .kpi-sub   { font-size: 11px; color: var(--textlt); margin-top: 6px; }
+    /* ── 차트 ── */
+    .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+    @media(max-width:600px){.chart-row{grid-template-columns:1fr}}
+    .chart-card{background:var(--white);border-radius:10px;padding:16px;
+                box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    .ct{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px}
+    .cw{position:relative;height:180px}
 
-    /* ── 차트 영역 ── */
-    .chart-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 700px) { .chart-row { grid-template-columns: 1fr; } }
-    .chart-card {
-      background: var(--white); border-radius: 10px; padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .chart-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 14px; }
-    .chart-wrap  { position: relative; height: 200px; }
+    /* ── 필터 ── */
+    .filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+    .filter-bar select,.filter-bar input{
+      padding:8px 10px;border:1px solid var(--bdr);border-radius:8px;
+      font-size:13px;color:var(--dk);background:var(--white);outline:none;flex:1;min-width:100px}
+    .filter-bar select:focus,.filter-bar input:focus{border-color:var(--teal)}
 
-    /* ── 필터 바 ── */
-    .filter-bar {
-      display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
-      align-items: center;
-    }
-    .filter-bar select, .filter-bar input {
-      padding: 8px 12px; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 13px; color: var(--textdk);
-      background: var(--white); outline: none;
-    }
-    .filter-bar select:focus, .filter-bar input:focus {
-      border-color: var(--teal);
-    }
-
-    /* ── 과제 목록 ── */
-    .task-list { display: flex; flex-direction: column; gap: 12px; }
-    .task-card {
-      background: var(--white); border-radius: 10px; padding: 18px 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border-left: 5px solid var(--border); transition: box-shadow .2s;
-    }
-    .task-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.10); }
-    .task-card.진행중 { border-left-color: var(--teal); }
-    .task-card.완료   { border-left-color: var(--green); }
-    .task-card.준비중 { border-left-color: var(--yellow); }
-    .task-card.보류   { border-left-color: var(--textlt); }
-
-    .task-header {
-      display: flex; justify-content: space-between;
-      align-items: flex-start; margin-bottom: 10px;
-    }
-    .task-name { font-size: 15px; font-weight: 700; color: var(--navy); }
-    .task-meta { font-size: 12px; color: var(--textmd); margin-top: 4px; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .badge {
-      padding: 3px 10px; border-radius: 20px;
-      font-size: 11px; font-weight: 700;
-    }
-    .badge-company { background: var(--offwht); color: var(--navy); }
-    .badge-dept    { background: #EDE9FE; color: #5B21B6; }
-    .badge-status-진행중 { background: #CFFAFE; color: #0E7490; }
-    .badge-status-완료   { background: #D1FAE5; color: #065F46; }
-    .badge-status-준비중 { background: #FEF3C7; color: #92400E; }
-    .badge-status-보류   { background: var(--border); color: var(--textmd); }
-
-    .progress-wrap { margin-top: 10px; }
-    .progress-label {
-      display: flex; justify-content: space-between;
-      font-size: 12px; color: var(--textmd); margin-bottom: 4px;
-    }
-    .progress-bar {
-      height: 8px; background: var(--offwht); border-radius: 4px; overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%; border-radius: 4px;
-      background: linear-gradient(90deg, var(--teal), var(--blue));
-      transition: width .6s ease;
-    }
-    .progress-fill.done { background: linear-gradient(90deg, var(--green), #10B981); }
-
-    .task-effect {
-      margin-top: 8px; font-size: 12px; color: var(--green);
-      background: #F0FDF4; padding: 4px 10px; border-radius: 6px;
-      display: inline-block;
-    }
+    /* ── 과제 카드 ── */
+    .task-list{display:flex;flex-direction:column;gap:10px}
+    .task-card{background:var(--white);border-radius:10px;padding:16px 18px;
+               box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:5px solid var(--bdr)}
+    .task-card.진행중{border-left-color:var(--teal)}
+    .task-card.완료{border-left-color:var(--grn)}
+    .task-card.준비중{border-left-color:var(--ylw)}
+    .task-card.보류{border-left-color:var(--sl)}
+    .th{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;gap:8px}
+    .tn{font-size:14px;font-weight:700;color:var(--navy)}
+    .tm{font-size:11px;color:var(--md);margin-top:3px}
+    .badges{display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}
+    .badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+    .bc{background:var(--off);color:var(--navy)}
+    .bd{background:#EDE9FE;color:#5B21B6}
+    .bs-진행중{background:#CFFAFE;color:#0E7490}
+    .bs-완료{background:#D1FAE5;color:#065F46}
+    .bs-준비중{background:#FEF3C7;color:#92400E}
+    .bs-보류{background:var(--bdr);color:var(--md)}
+    .pw{margin-top:9px}
+    .pl{display:flex;justify-content:space-between;font-size:11px;color:var(--md);margin-bottom:3px}
+    .pb{height:7px;background:var(--off);border-radius:4px;overflow:hidden}
+    .pf{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .5s}
+    .pf.done{background:linear-gradient(90deg,var(--grn),#10B981)}
+    .te{margin-top:7px;font-size:11px;color:var(--grn);background:#F0FDF4;
+        padding:3px 8px;border-radius:6px;display:inline-block}
 
     /* ── 업데이트 피드 ── */
-    .update-list { display: flex; flex-direction: column; gap: 12px; }
-    .update-card {
-      background: var(--white); border-radius: 10px; padding: 16px 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .update-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
-    }
-    .update-title { font-size: 14px; font-weight: 700; color: var(--navy); }
-    .update-date  { font-size: 12px; color: var(--textlt); }
-    .update-section { margin-top: 8px; }
-    .update-section-title {
-      font-size: 11px; font-weight: 700; color: var(--teal);
-      text-transform: uppercase; margin-bottom: 4px;
-    }
-    .update-section-body { font-size: 13px; color: var(--textmd); line-height: 1.6; }
+    .update-list{display:flex;flex-direction:column;gap:10px}
+    .uc{background:var(--white);border-radius:10px;padding:14px 16px;
+        box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    .uh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .ut{font-size:13px;font-weight:700;color:var(--navy)}
+    .ud{font-size:11px;color:var(--sl)}
+    .us{margin-top:7px}
+    .ust{font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;margin-bottom:3px}
+    .usb{font-size:12px;color:var(--md);line-height:1.6}
 
-    /* ── 교육 참여 테이블 ── */
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%; border-collapse: collapse; background: var(--white);
-      border-radius: 10px; overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    th {
-      background: var(--navy); color: var(--white);
-      padding: 12px 14px; font-size: 12px; text-align: center;
-    }
-    td {
-      padding: 10px 14px; font-size: 13px; text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--offwht); }
-    .attend-o { color: var(--green); font-weight: 700; font-size: 16px; }
-    .attend-x { color: var(--red);   font-weight: 700; }
-    .attend-  { color: var(--textlt); }
-    .badge-grad   { background: #D1FAE5; color: #065F46; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:700; }
-    .badge-nograd { background: var(--border); color: var(--textmd); padding:3px 8px; border-radius:20px; font-size:11px; }
+    /* ── 교육 테이블 ── */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;background:var(--white);
+          border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    th{background:var(--navy);color:#fff;padding:10px 12px;font-size:11px;text-align:center}
+    td{padding:9px 12px;font-size:12px;text-align:center;border-bottom:1px solid var(--bdr)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--off)}
+    .ao{color:var(--grn);font-weight:700;font-size:14px}
+    .ax{color:var(--red);font-weight:700}
+    .bg{background:#D1FAE5;color:#065F46;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
+    .bng{background:var(--bdr);color:var(--md);padding:2px 7px;border-radius:20px;font-size:10px}
 
-    /* ── 로딩 / 에러 ── */
-    .loading {
-      text-align: center; padding: 60px 20px;
-      color: var(--textmd); font-size: 14px;
-    }
-    .spinner {
-      width: 36px; height: 36px; border: 4px solid var(--ltblue);
-      border-top-color: var(--teal); border-radius: 50%;
-      animation: spin .8s linear infinite; margin: 0 auto 14px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* ── 폼 공통 ── */
+    .form-card{background:var(--white);border-radius:12px;padding:22px;
+               box-shadow:0 2px 12px rgba(0,0,0,.08);max-width:600px;margin:0 auto}
+    .form-section{margin-bottom:20px}
+    .form-section:last-child{margin-bottom:0}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:480px){.form-row{grid-template-columns:1fr}}
+    .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+    .fld:last-child{margin-bottom:0}
+    label{font-size:12px;font-weight:700;color:var(--navy)}
+    label .req{color:var(--red);margin-left:2px}
+    .fld input,.fld select,.fld textarea{
+      padding:11px 13px;border:1px solid var(--bdr);border-radius:8px;
+      font-size:14px;color:var(--dk);outline:none;
+      font-family:inherit;background:var(--white);transition:border-color .2s}
+    .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--teal)}
+    .fld textarea{resize:vertical;min-height:80px;line-height:1.6}
+    .range-wrap{display:flex;align-items:center;gap:12px}
+    .range-wrap input[type=range]{flex:1;accent-color:var(--teal)}
+    .range-val{font-size:16px;font-weight:700;color:var(--navy);min-width:38px;text-align:right}
+    .hint{font-size:11px;color:var(--sl);margin-top:2px}
 
-    .error-box {
-      background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px;
-      padding: 16px; color: #991B1B; font-size: 13px; line-height: 1.7;
-      margin: 20px 0;
-    }
-    .empty { text-align:center; padding:40px; color:var(--textlt); font-size:14px; }
+    /* 폼 구분선 */
+    .form-divider{border:none;border-top:1px solid var(--bdr);margin:18px 0}
+
+    /* 제출 버튼 */
+    .submit-btn{width:100%;padding:14px;background:var(--navy);color:#fff;
+                border:none;border-radius:10px;font-size:15px;font-weight:700;
+                cursor:pointer;transition:background .2s;font-family:inherit}
+    .submit-btn:hover{background:var(--blue)}
+    .submit-btn:active{background:var(--teal)}
+    .submit-btn:disabled{background:var(--sl);cursor:not-allowed}
+
+    /* 결과 알림 */
+    .toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+           background:var(--navy);color:#fff;padding:14px 24px;border-radius:12px;
+           font-size:14px;font-weight:600;z-index:999;text-align:center;
+           box-shadow:0 4px 20px rgba(0,0,0,.25);min-width:240px}
+    .toast.show{display:block;animation:fadeInUp .3s}
+    .toast.success{background:var(--grn)}
+    .toast.error{background:var(--red)}
+    @keyframes fadeInUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}
+                        to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+    /* 로딩 */
+    .loading{text-align:center;padding:50px 20px;color:var(--md);font-size:13px}
+    .spinner{width:32px;height:32px;border:4px solid var(--lt);border-top-color:var(--teal);
+             border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty{text-align:center;padding:36px;color:var(--sl);font-size:13px}
+    .error-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;
+               padding:14px;color:#991B1B;font-size:12px;line-height:1.7;margin:16px 0}
+    .tab-hint{background:var(--off);border-radius:8px;padding:12px 14px;
+              font-size:12px;color:var(--md);margin-bottom:16px;line-height:1.7}
   </style>
 </head>
 <body>
 
+<!-- 숨겨진 iframe: 폼 제출용 (CORS 우회) -->
+<iframe name="submit-frame" id="submit-frame" style="display:none"
+        onload="onFrameLoad()"></iframe>
+
+<div class="toast" id="toast"></div>
+
 <header>
-  <div class="logo">협력사 AI 역량강화 <span>과제 관리 시스템</span></div>
-  <div class="last-updated" id="lastUpdated">로딩 중...</div>
+  <div class="logo">협력사 AI <span>과제관리</span></div>
+  <div class="hdr-right">
+    <span id="lastUpdated">로딩 중...</span>
+    <button class="refresh-btn" onclick="loadAll()">↻ 갱신</button>
+  </div>
 </header>
 
 <nav>
-  <button class="nav-btn active" onclick="showPage('dashboard')">📊 대시보드</button>
-  <button class="nav-btn" onclick="showPage('tasks')">📋 과제 현황</button>
-  <button class="nav-btn" onclick="showPage('updates')">📝 주간 업데이트</button>
-  <button class="nav-btn" onclick="showPage('education')">🎓 교육 참여</button>
+  <button class="nb active" onclick="showPage('dashboard',this)">📊 대시보드</button>
+  <button class="nb" onclick="showPage('tasks',this)">📋 과제 현황</button>
+  <button class="nb" onclick="showPage('register',this)">➕ 과제 등록</button>
+  <button class="nb" onclick="showPage('updates',this)">📝 업데이트</button>
+  <button class="nb" onclick="showPage('education',this)">🎓 교육 참여</button>
 </nav>
 
 <main>
+
   <!-- ── 대시보드 ── -->
   <div id="page-dashboard" class="page active">
-    <div class="section-title">전체 현황 대시보드</div>
+    <div class="sec-title">전체 현황 대시보드</div>
     <div id="kpi-grid" class="kpi-grid">
       <div class="loading"><div class="spinner"></div>데이터 불러오는 중...</div>
     </div>
     <div class="chart-row">
-      <div class="chart-card">
-        <div class="chart-title">과제 상태별 현황</div>
-        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">회사별 과제 진척률 평균</div>
-        <div class="chart-wrap"><canvas id="progressChart"></canvas></div>
-      </div>
+      <div class="chart-card"><div class="ct">과제 상태별 현황</div><div class="cw"><canvas id="statusChart"></canvas></div></div>
+      <div class="chart-card"><div class="ct">회사별 평균 진척률</div><div class="cw"><canvas id="progressChart"></canvas></div></div>
     </div>
   </div>
 
   <!-- ── 과제 현황 ── -->
   <div id="page-tasks" class="page">
-    <div class="section-title">과제 현황</div>
+    <div class="sec-title">과제 현황</div>
     <div class="filter-bar">
-      <select id="filterCompany" onchange="renderTasks()">
+      <select id="fc" onchange="renderTasks()">
         <option value="">전체 회사</option>
-        <option value="정수기제조">정수기제조</option>
-        <option value="금형제작">금형제작</option>
+        <option>정수기제조</option><option>금형제작</option>
       </select>
-      <select id="filterStatus" onchange="renderTasks()">
+      <select id="fs" onchange="renderTasks()">
         <option value="">전체 상태</option>
-        <option value="준비중">준비중</option>
-        <option value="진행중">진행중</option>
-        <option value="완료">완료</option>
-        <option value="보류">보류</option>
+        <option>준비중</option><option>진행중</option><option>완료</option><option>보류</option>
       </select>
-      <select id="filterDept" onchange="renderTasks()">
+      <select id="fd" onchange="renderTasks()">
         <option value="">전체 부서</option>
-        <option value="품질">품질</option>
-        <option value="인사">인사</option>
-        <option value="제조">제조</option>
+        <option>품질</option><option>인사</option><option>제조</option>
       </select>
-      <input type="text" id="filterSearch" placeholder="과제명 검색..." oninput="renderTasks()" style="flex:1; min-width:160px;">
+      <input type="text" id="fq" placeholder="과제명 검색..." oninput="renderTasks()">
     </div>
     <div id="task-list" class="task-list">
       <div class="loading"><div class="spinner"></div>데이터 불러오는 중...</div>
     </div>
   </div>
 
+  <!-- ── 과제 등록 ── -->
+  <div id="page-register" class="page">
+    <div class="sec-title">과제 등록</div>
+    <div class="tab-hint">
+      📌 새로운 AI 과제를 등록합니다. 등록 후 구글 시트에 자동 저장됩니다.
+    </div>
+
+    <div class="form-card">
+      <form id="registerForm" onsubmit="submitForm('addTask',event)">
+        <!-- 담당자 정보 -->
+        <div class="form-row">
+          <div class="fld">
+            <label>회사명<span class="req">*</span></label>
+            <select name="회사명" required>
+              <option value="">선택하세요</option>
+              <option>정수기제조</option>
+              <option>금형제작</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>부서<span class="req">*</span></label>
+            <select name="부서" required>
+              <option value="">선택하세요</option>
+              <option>품질</option><option>인사</option><option>제조</option><option>기타</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fld">
+            <label>담당자 이름<span class="req">*</span></label>
+            <input type="text" name="담당자" placeholder="홍길동" required>
+          </div>
+          <div class="fld">
+            <label>이메일<span class="req">*</span></label>
+            <input type="email" name="이메일" placeholder="hong@company.com" required>
+          </div>
+        </div>
+
+        <hr class="form-divider">
+
+        <!-- 과제 정보 -->
+        <div class="fld">
+          <label>과제명<span class="req">*</span></label>
+          <input type="text" name="과제명" placeholder="예: 불량 보고서 자동 요약·분류" required>
+        </div>
+        <div class="form-row">
+          <div class="fld">
+            <label>활용 AI 도구<span class="req">*</span></label>
+            <select name="AI도구" required>
+              <option value="">선택하세요</option>
+              <option>ChatGPT</option><option>Claude</option>
+              <option>Excel+AI</option><option>Copilot</option><option>기타</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>부서</label>
+            <div class="hint" style="margin-top:8px;font-size:12px">위에서 선택한 부서가 적용됩니다.</div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>기대 효과</label>
+          <input type="text" name="기대효과" placeholder="예: 보고서 작성 시간 70% 단축">
+        </div>
+        <div class="form-row">
+          <div class="fld">
+            <label>시작일</label>
+            <input type="date" name="시작일">
+          </div>
+          <div class="fld">
+            <label>목표 완료일</label>
+            <input type="date" name="목표완료일">
+          </div>
+        </div>
+
+        <input type="hidden" name="action" value="addTask">
+        <button type="submit" class="submit-btn" id="registerBtn">과제 등록하기</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ── 주간 업데이트 ── -->
   <div id="page-updates" class="page">
-    <div class="section-title">주간 업데이트</div>
+    <div class="sec-title">주간 업데이트</div>
+
+    <!-- 입력 폼 -->
+    <div class="form-card" style="margin-bottom:24px">
+      <div class="ct" style="margin-bottom:14px">📝 이번 주 업데이트 입력</div>
+      <form id="updateForm" onsubmit="submitForm('addUpdate',event)">
+        <div class="form-row">
+          <div class="fld">
+            <label>과제 선택<span class="req">*</span></label>
+            <select name="과제ID" id="taskSelect" required onchange="onTaskSelect(this)">
+              <option value="">— 과제를 선택하세요 —</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label>현재 진척률(%)<span class="req">*</span></label>
+            <div class="range-wrap">
+              <input type="range" name="진척률" id="pctRange" min="0" max="100" step="5"
+                     value="0" oninput="document.getElementById('pctVal').textContent=this.value+'%'">
+              <span class="range-val" id="pctVal">0%</span>
+            </div>
+          </div>
+        </div>
+        <!-- 숨겨진 필드: 과제명·담당자·회사명 (onTaskSelect로 자동 채움) -->
+        <input type="hidden" name="과제명" id="hTaskName">
+        <input type="hidden" name="담당자" id="hWorker">
+        <input type="hidden" name="회사명" id="hCompany">
+
+        <div class="fld">
+          <label>이번 주 진행 내용<span class="req">*</span></label>
+          <textarea name="이번주내용" placeholder="이번 주에 진행한 내용을 입력하세요." required></textarea>
+        </div>
+        <div class="fld">
+          <label>다음 주 계획</label>
+          <textarea name="다음주계획" placeholder="다음 주에 할 일을 입력하세요."></textarea>
+        </div>
+        <div class="fld">
+          <label>어려운 점 · 요청사항</label>
+          <textarea name="어려운점" placeholder="도움이 필요한 부분이나 어려운 점을 입력하세요."></textarea>
+        </div>
+
+        <input type="hidden" name="action" value="addUpdate">
+        <button type="submit" class="submit-btn" id="updateBtn">업데이트 제출</button>
+      </form>
+    </div>
+
+    <!-- 기존 업데이트 피드 -->
+    <div class="sec-title" style="font-size:15px">최근 업데이트 내역</div>
     <div id="update-list" class="update-list">
       <div class="loading"><div class="spinner"></div>데이터 불러오는 중...</div>
     </div>
@@ -297,331 +377,303 @@
 
   <!-- ── 교육 참여 ── -->
   <div id="page-education" class="page">
-    <div class="section-title">교육 참여 현황</div>
+    <div class="sec-title">교육 참여 현황</div>
     <div class="table-wrap">
-      <table id="edu-table">
+      <table>
         <thead>
           <tr>
             <th>이름</th><th>회사</th><th>부서</th>
-            <th>1회차</th><th>2회차</th><th>3회차</th>
-            <th>4회차</th><th>5회차</th><th>6회차</th>
-            <th>출석수</th><th>수료</th>
+            <th>1회</th><th>2회</th><th>3회</th><th>4회</th><th>5회</th><th>6회</th>
+            <th>출석</th><th>수료</th>
           </tr>
         </thead>
         <tbody id="edu-body">
-          <tr><td colspan="11" class="loading"><div class="spinner"></div>데이터 불러오는 중...</td></tr>
+          <tr><td colspan="11" class="loading"><div class="spinner"></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
+
 </main>
 
 <script>
-// ───────────────────────────────────────────────
-// 설정: 여기만 바꾸면 됩니다
-// ───────────────────────────────────────────────
-const SHEET_ID = '1LzVm2jJRPni8lOXgOjb0N3yYutdPkEK1jz50NWVrAL4';
+// ══════════════════════════════════════════════════════
+// ⚙️  설정 — Apps Script 배포 URL을 여기에 붙여넣으세요
+// ══════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwdioHLgyQtzmdcaOHGH2Q3EZkS9quwS7N_IsGT6Sn312IfmNgsElVkLxllggkiXrGo/exec';
+const SHEET_ID        = '1LzVm2jJRPni8lOXgOjb0N3yYutdPkEK1jz50NWVrAL4';
 
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 // 데이터 캐시
-// ───────────────────────────────────────────────
-let DATA = { tasks: [], updates: [], education: [] };
+// ══════════════════════════════════════════════════════
+let DATA = { tasks:[], updates:[], education:[] };
 let charts = {};
+let submitPending = false;
 
-// ───────────────────────────────────────────────
-// 구글 시트 데이터 fetch
-// ───────────────────────────────────────────────
-async function fetchSheet(sheetName) {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&headers=1`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
-  const json = JSON.parse(text.substring(47, text.length - 2));
-  const cols = json.table.cols.map(c => c.label);
-  const rows = (json.table.rows || []).map(row =>
+// ══════════════════════════════════════════════════════
+// 구글 시트 fetch
+// ══════════════════════════════════════════════════════
+async function fetchSheet(name) {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}&headers=1`;
+  const r = await fetch(url);
+  const t = await r.text();
+  const j = JSON.parse(t.substring(47, t.length - 2));
+  const cols = j.table.cols.map(c => c.label);
+  return (j.table.rows || []).map(row =>
     Object.fromEntries(cols.map((c, i) => [c, row.c[i]?.v ?? '']))
   );
-  return rows;
 }
 
-// ───────────────────────────────────────────────
-// 초기 로드
-// ───────────────────────────────────────────────
 async function loadAll() {
   try {
     const [tasks, updates, education] = await Promise.all([
-      fetchSheet('과제DB'),
-      fetchSheet('주간업데이트'),
-      fetchSheet('교육참여'),
+      fetchSheet('과제DB'), fetchSheet('주간업데이트'), fetchSheet('교육참여')
     ]);
     DATA.tasks     = tasks.filter(r => r['과제ID']);
     DATA.updates   = updates.filter(r => r['작성일']);
     DATA.education = education.filter(r => r['이름']);
 
     document.getElementById('lastUpdated').textContent =
-      '마지막 갱신: ' + new Date().toLocaleString('ko-KR', {hour:'2-digit', minute:'2-digit'});
+      new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) + ' 기준';
 
     renderDashboard();
     renderTasks();
     renderUpdates();
     renderEducation();
-  } catch (e) {
-    showError(e);
+    populateTaskSelect();
+  } catch(e) {
+    document.querySelectorAll('.loading').forEach(el => {
+      el.outerHTML = `<div class="error-box">⚠️ 데이터 로드 실패<br>구글 시트 공유 설정을 확인하세요.<br><small>${e.message}</small></div>`;
+    });
   }
 }
 
-function showError(e) {
-  const errHtml = `
-    <div class="error-box">
-      ⚠️ <strong>데이터를 불러올 수 없습니다.</strong><br><br>
-      구글 시트 공유 설정을 확인해 주세요.<br>
-      스프레드시트 → 공유 → <strong>"링크가 있는 모든 사용자 - 뷰어"</strong> 로 설정 필요<br><br>
-      오류 내용: ${e.message}
-    </div>`;
-  document.querySelectorAll('.loading').forEach(el => el.outerHTML = errHtml);
-}
-
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 // 탭 전환
-// ───────────────────────────────────────────────
-function showPage(name) {
+// ══════════════════════════════════════════════════════
+function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
-  event.target.classList.add('active');
+  if (btn) btn.classList.add('active');
 }
 
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 // 대시보드
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 function renderDashboard() {
-  const tasks = DATA.tasks;
-  const edu   = DATA.education;
-
-  const total    = tasks.length;
-  const inProg   = tasks.filter(t => t['상태'] === '진행중').length;
-  const done     = tasks.filter(t => t['상태'] === '완료').length;
-  const eduTotal = edu.length;
-  const graduated = edu.filter(e => e['수료여부'] === '수료' ||
-    ['E','F','G','H','I','J'].filter(c => e[colAt(edu, c)] === 'O').length >= 5).length;
-
-  const avgProgress = tasks.length
-    ? Math.round(tasks.reduce((s, t) => s + (Number(t['진척률(%)']) || 0), 0) / tasks.length)
-    : 0;
+  const t = DATA.tasks, e = DATA.education;
+  const total = t.length, inProg = t.filter(x=>x['상태']==='진행중').length;
+  const done  = t.filter(x=>x['상태']==='완료').length;
+  const avg   = t.length ? Math.round(t.reduce((s,x)=>s+(Number(x['진척률(%)'])||0),0)/t.length) : 0;
+  const graduated = e.filter(x=>x['수료여부']==='수료').length;
 
   document.getElementById('kpi-grid').innerHTML = `
-    <div class="kpi-card navy">
-      <div class="kpi-label">총 과제 수</div>
-      <div class="kpi-value">${total}</div>
-      <div class="kpi-sub">2개 협력사 합계</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">진행중</div>
-      <div class="kpi-value">${inProg}</div>
-      <div class="kpi-sub">현재 실행 중인 과제</div>
-    </div>
-    <div class="kpi-card green">
-      <div class="kpi-label">완료</div>
-      <div class="kpi-value">${done}</div>
-      <div class="kpi-sub">목표: 각 사 2건 이상</div>
-    </div>
-    <div class="kpi-card yellow">
-      <div class="kpi-label">평균 진척률</div>
-      <div class="kpi-value">${avgProgress}%</div>
-      <div class="kpi-sub">전체 과제 기준</div>
-    </div>
-    <div class="kpi-card blue">
-      <div class="kpi-label">교육 참여자</div>
-      <div class="kpi-value">${eduTotal}</div>
-      <div class="kpi-sub">목표: 20명</div>
-    </div>
-    <div class="kpi-card green">
-      <div class="kpi-label">수료자</div>
-      <div class="kpi-value">${graduated}</div>
-      <div class="kpi-sub">수료 기준: 5회차 이상</div>
-    </div>
-  `;
+    <div class="kc nv"><div class="kl">총 과제 수</div><div class="kv">${total}</div><div class="ks">2개사 합계</div></div>
+    <div class="kc"><div class="kl">진행중</div><div class="kv">${inProg}</div><div class="ks">현재 실행 중</div></div>
+    <div class="kc gn"><div class="kl">완료</div><div class="kv">${done}</div><div class="ks">목표: 각 사 2건</div></div>
+    <div class="kc yl"><div class="kl">평균 진척률</div><div class="kv">${avg}%</div><div class="ks">전체 과제 기준</div></div>
+    <div class="kc bl"><div class="kl">교육 참여자</div><div class="kv">${e.length}</div><div class="ks">목표: 20명</div></div>
+    <div class="kc gn"><div class="kl">수료자</div><div class="kv">${graduated}</div><div class="ks">5회차 이상</div></div>`;
 
-  renderCharts(tasks);
-}
-
-function colAt(arr, key) { return key; }
-
-function renderCharts(tasks) {
-  // 상태별 도넛 차트
-  const statusCount = { 준비중: 0, 진행중: 0, 완료: 0, 보류: 0 };
-  tasks.forEach(t => { if (statusCount[t['상태']] !== undefined) statusCount[t['상태']]++; });
-
-  if (charts.status) charts.status.destroy();
-  charts.status = new Chart(document.getElementById('statusChart'), {
-    type: 'doughnut',
-    data: {
-      labels: Object.keys(statusCount),
-      datasets: [{
-        data: Object.values(statusCount),
-        backgroundColor: ['#F59E0B', '#0891B2', '#059669', '#94A3B8'],
-        borderWidth: 0,
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
-      cutout: '65%',
-    }
+  const sc = { 준비중:0, 진행중:0, 완료:0, 보류:0 };
+  t.forEach(x => { if (sc[x['상태']] !== undefined) sc[x['상태']]++; });
+  if (charts.s) charts.s.destroy();
+  charts.s = new Chart(document.getElementById('statusChart'), {
+    type:'doughnut',
+    data:{ labels:Object.keys(sc), datasets:[{ data:Object.values(sc),
+           backgroundColor:['#F59E0B','#0891B2','#059669','#94A3B8'], borderWidth:0 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+              plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } } }, cutout:'65%' }
   });
 
-  // 회사별 진척률 막대 차트
-  const companies = [...new Set(tasks.map(t => t['회사명']))];
-  const avgByCompany = companies.map(co => {
-    const coTasks = tasks.filter(t => t['회사명'] === co);
-    return coTasks.length
-      ? Math.round(coTasks.reduce((s, t) => s + (Number(t['진척률(%)']) || 0), 0) / coTasks.length)
-      : 0;
+  const cos = [...new Set(t.map(x=>x['회사명']))];
+  const avgs = cos.map(co => {
+    const ct = t.filter(x=>x['회사명']===co);
+    return ct.length ? Math.round(ct.reduce((s,x)=>s+(Number(x['진척률(%)'])||0),0)/ct.length) : 0;
   });
-
-  if (charts.progress) charts.progress.destroy();
-  charts.progress = new Chart(document.getElementById('progressChart'), {
-    type: 'bar',
-    data: {
-      labels: companies,
-      datasets: [{
-        label: '평균 진척률 (%)',
-        data: avgByCompany,
-        backgroundColor: ['#065A82', '#0891B2'],
-        borderRadius: 6,
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { min: 0, max: 100, grid: { color: '#E2E8F0' }, ticks: { callback: v => v + '%' } },
-        x: { grid: { display: false } }
-      }
-    }
+  if (charts.p) charts.p.destroy();
+  charts.p = new Chart(document.getElementById('progressChart'), {
+    type:'bar',
+    data:{ labels:cos, datasets:[{ label:'진척률(%)', data:avgs,
+           backgroundColor:['#065A82','#0891B2'], borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+              plugins:{ legend:{display:false} },
+              scales:{ y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#E2E8F0'}},
+                       x:{grid:{display:false}} } }
   });
 }
 
-// ───────────────────────────────────────────────
-// 과제 목록
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// 과제 현황
+// ══════════════════════════════════════════════════════
 function renderTasks() {
-  const co     = document.getElementById('filterCompany')?.value || '';
-  const st     = document.getElementById('filterStatus')?.value  || '';
-  const dept   = document.getElementById('filterDept')?.value    || '';
-  const search = (document.getElementById('filterSearch')?.value || '').toLowerCase();
-
-  let tasks = DATA.tasks.filter(t =>
-    (!co     || t['회사명'] === co) &&
-    (!st     || t['상태']   === st) &&
-    (!dept   || t['부서']   === dept) &&
-    (!search || t['과제명'].toLowerCase().includes(search))
-  );
-
+  const co = document.getElementById('fc')?.value||'';
+  const st = document.getElementById('fs')?.value||'';
+  const dp = document.getElementById('fd')?.value||'';
+  const q  = (document.getElementById('fq')?.value||'').toLowerCase();
   const el = document.getElementById('task-list');
-  if (!tasks.length) { el.innerHTML = '<div class="empty">조건에 맞는 과제가 없습니다.</div>'; return; }
-
-  el.innerHTML = tasks.map(t => {
-    const pct  = Number(t['진척률(%)']) || 0;
-    const done = t['상태'] === '완료';
-    return `
-      <div class="task-card ${t['상태']}">
-        <div class="task-header">
-          <div>
-            <div class="task-name">${t['과제명']}</div>
-            <div class="task-meta">담당: ${t['담당자']} &nbsp;|&nbsp; 목표완료일: ${t['목표완료일'] || '미정'}</div>
-          </div>
-          <div class="badges">
-            <span class="badge badge-company">${t['회사명']}</span>
-            <span class="badge badge-dept">${t['부서']}</span>
-            <span class="badge badge-status-${t['상태']}">${t['상태']}</span>
-          </div>
+  const list = DATA.tasks.filter(t =>
+    (!co||t['회사명']===co) && (!st||t['상태']===st) &&
+    (!dp||t['부서']===dp)   && (!q ||t['과제명'].toLowerCase().includes(q))
+  );
+  if (!list.length) { el.innerHTML='<div class="empty">조건에 맞는 과제가 없습니다.</div>'; return; }
+  el.innerHTML = list.map(t => {
+    const pct = Number(t['진척률(%)'])||0, done = t['상태']==='완료';
+    return `<div class="task-card ${t['상태']}">
+      <div class="th">
+        <div><div class="tn">${t['과제명']}</div>
+          <div class="tm">담당: ${t['담당자']} &nbsp;|&nbsp; 목표: ${t['목표완료일']||'미정'}</div></div>
+        <div class="badges">
+          <span class="badge bc">${t['회사명']}</span>
+          <span class="badge bd">${t['부서']}</span>
+          <span class="badge bs-${t['상태']}">${t['상태']}</span>
         </div>
-        <div class="progress-wrap">
-          <div class="progress-label">
-            <span>진척률</span><span>${pct}%</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill ${done ? 'done' : ''}" style="width:${pct}%"></div>
-          </div>
-        </div>
-        ${t['기대효과'] ? `<div class="task-effect">→ ${t['기대효과']}</div>` : ''}
-      </div>`;
+      </div>
+      <div class="pw">
+        <div class="pl"><span>진척률</span><span>${pct}%</span></div>
+        <div class="pb"><div class="pf ${done?'done':''}" style="width:${pct}%"></div></div>
+      </div>
+      ${t['기대효과']?`<div class="te">→ ${t['기대효과']}</div>`:''}
+    </div>`;
   }).join('');
 }
 
-// ───────────────────────────────────────────────
-// 주간 업데이트
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// 업데이트 피드
+// ══════════════════════════════════════════════════════
 function renderUpdates() {
   const el = document.getElementById('update-list');
-  if (!DATA.updates.length) {
-    el.innerHTML = '<div class="empty">등록된 업데이트가 없습니다.</div>'; return;
-  }
+  if (!DATA.updates.length) { el.innerHTML='<div class="empty">등록된 업데이트가 없습니다.</div>'; return; }
   el.innerHTML = DATA.updates.map(u => `
-    <div class="update-card">
-      <div class="update-header">
-        <div class="update-title">${u['과제명'] || u['과제ID']} — ${u['담당자']} (${u['회사명']})</div>
-        <div class="update-date">${u['작성일']}</div>
+    <div class="uc">
+      <div class="uh">
+        <div class="ut">${u['과제명']||u['과제ID']} — ${u['담당자']} (${u['회사명']})</div>
+        <div class="ud">${u['작성일']}</div>
       </div>
-      ${u['이번 주 진행 내용'] ? `
-        <div class="update-section">
-          <div class="update-section-title">이번 주</div>
-          <div class="update-section-body">${u['이번 주 진행 내용']}</div>
-        </div>` : ''}
-      ${u['다음 주 계획'] ? `
-        <div class="update-section">
-          <div class="update-section-title">다음 주 계획</div>
-          <div class="update-section-body">${u['다음 주 계획']}</div>
-        </div>` : ''}
-      ${u['어려운 점·요청사항'] ? `
-        <div class="update-section">
-          <div class="update-section-title">어려운 점</div>
-          <div class="update-section-body" style="color:#DC2626">${u['어려운 점·요청사항']}</div>
-        </div>` : ''}
+      ${u['이번 주 진행 내용']?`<div class="us"><div class="ust">이번 주</div><div class="usb">${u['이번 주 진행 내용']}</div></div>`:''}
+      ${u['다음 주 계획']?`<div class="us"><div class="ust">다음 주 계획</div><div class="usb">${u['다음 주 계획']}</div></div>`:''}
+      ${u['어려운 점·요청사항']?`<div class="us"><div class="ust">어려운 점</div><div class="usb" style="color:var(--red)">${u['어려운 점·요청사항']}</div></div>`:''}
     </div>`).join('');
 }
 
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 // 교육 참여
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 function renderEducation() {
   const body = document.getElementById('edu-body');
-  if (!DATA.education.length) {
-    body.innerHTML = '<tr><td colspan="11" class="empty">데이터 없음</td></tr>'; return;
-  }
-
-  const attendCols = ['1회차\nAI기초','2회차\n프롬프트','3회차\n데이터분석',
-                      '4회차\n과제발굴','5회차\n과제실행','6회차\n성과발표'];
-  const altCols    = ['1회차AI기초','2회차프롬프트','3회차데이터분석',
-                      '4회차과제발굴','5회차과제실행','6회차성과발표'];
-
+  if (!DATA.education.length) { body.innerHTML='<tr><td colspan="11" class="empty">데이터 없음</td></tr>'; return; }
+  const ac = ['1회차\nAI기초','2회차\n프롬프트','3회차\n데이터분석','4회차\n과제발굴','5회차\n과제실행','6회차\n성과발표'];
+  const ak = ['1회차AI기초','2회차프롬프트','3회차데이터분석','4회차과제발굴','5회차과제실행','6회차성과발표'];
   body.innerHTML = DATA.education.map(e => {
-    const attend = attendCols.map((col, i) => {
-      const v = e[col] || e[altCols[i]] || '';
-      const cls = v === 'O' ? 'attend-o' : v === 'X' ? 'attend-x' : 'attend-';
-      return `<td class="${cls}">${v || '—'}</td>`;
-    }).join('');
-
-    const cnt  = Number(e['출석수']) || attendCols.filter((c,i) => (e[c]||e[altCols[i]]) === 'O').length;
-    const grad = e['수료여부'] === '수료' || cnt >= 5;
-
-    return `<tr>
-      <td style="text-align:left;font-weight:600">${e['이름']}</td>
-      <td>${e['회사명']}</td>
-      <td>${e['부서']}</td>
-      ${attend}
+    const att = ac.map((c,i)=>{ const v=e[c]||e[ak[i]]||''; const cl=v==='O'?'ao':v==='X'?'ax':'';
+      return `<td class="${cl}">${v||'—'}</td>`; }).join('');
+    const cnt = Number(e['출석수']) || ac.filter((c,i)=>(e[c]||e[ak[i]])==='O').length;
+    const grad = e['수료여부']==='수료' || cnt >= 5;
+    return `<tr><td style="text-align:left;font-weight:600">${e['이름']}</td>
+      <td>${e['회사명']}</td><td>${e['부서']}</td>${att}
       <td><strong>${cnt}</strong>/6</td>
-      <td>${grad ? '<span class="badge-grad">수료</span>' : '<span class="badge-nograd">진행중</span>'}</td>
-    </tr>`;
+      <td>${grad?'<span class="bg">수료</span>':'<span class="bng">진행중</span>'}</td></tr>`;
   }).join('');
 }
 
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// 과제 선택 드롭다운 (업데이트 폼)
+// ══════════════════════════════════════════════════════
+function populateTaskSelect() {
+  const sel = document.getElementById('taskSelect');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— 과제를 선택하세요 —</option>';
+  DATA.tasks.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t['과제ID'];
+    opt.textContent = `[${t['회사명']}] ${t['과제명']} (${t['담당자']})`;
+    opt.dataset.name    = t['과제명'];
+    opt.dataset.worker  = t['담당자'];
+    opt.dataset.company = t['회사명'];
+    opt.dataset.pct     = t['진척률(%)'] || 0;
+    if (t['과제ID'] === cur) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function onTaskSelect(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('hTaskName').value = opt.dataset.name    || '';
+  document.getElementById('hWorker').value   = opt.dataset.worker  || '';
+  document.getElementById('hCompany').value  = opt.dataset.company || '';
+  const pct = Number(opt.dataset.pct) || 0;
+  const range = document.getElementById('pctRange');
+  range.value = pct;
+  document.getElementById('pctVal').textContent = pct + '%';
+}
+
+// ══════════════════════════════════════════════════════
+// 폼 제출 (hidden iframe 방식 — CORS 없음)
+// ══════════════════════════════════════════════════════
+function submitForm(action, e) {
+  e.preventDefault();
+  if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+    showToast('⚠️ Apps Script URL을 먼저 설정해 주세요.', 'error'); return;
+  }
+
+  const form   = e.target;
+  const btn    = form.querySelector('.submit-btn');
+  btn.disabled = true;
+  btn.textContent = '제출 중...';
+  submitPending = true;
+
+  // 임시 폼 생성 → iframe으로 제출
+  const tmp = document.createElement('form');
+  tmp.method = 'POST';
+  tmp.action = APPS_SCRIPT_URL;
+  tmp.target = 'submit-frame';
+  tmp.style.display = 'none';
+
+  new FormData(form).forEach((v, k) => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = k; inp.value = v;
+    tmp.appendChild(inp);
+  });
+
+  document.body.appendChild(tmp);
+  tmp.submit();
+  document.body.removeChild(tmp);
+
+  // 3초 후 성공 처리 (iframe load 대기)
+  setTimeout(() => {
+    if (!submitPending) return;
+    submitPending = false;
+    btn.disabled = false;
+    btn.textContent = action === 'addTask' ? '과제 등록하기' : '업데이트 제출';
+    form.reset();
+    if (action === 'addUpdate') {
+      document.getElementById('pctVal').textContent = '0%';
+    }
+    showToast('✅ 성공적으로 저장됐습니다!\n잠시 후 목록에 반영됩니다.', 'success');
+    setTimeout(loadAll, 2000);
+  }, 3000);
+}
+
+function onFrameLoad() {
+  if (!submitPending) return;
+  submitPending = false;
+}
+
+// ══════════════════════════════════════════════════════
+// 토스트 알림
+// ══════════════════════════════════════════════════════
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3500);
+}
+
+// ══════════════════════════════════════════════════════
 // 시작
-// ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
 loadAll();
-// 5분마다 자동 새로고침
 setInterval(loadAll, 5 * 60 * 1000);
 </script>
 </body>
